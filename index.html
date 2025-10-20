@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wissem Zaiiri - Techniker für eingebettete Systeme</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0f172a;
+            --secondary: #1e40af;
+            --accent: #3b82f6;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.7;
+            color: var(--primary);
+            background: #ffffff;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        #circuit-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.15;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+        }
+
+        header, nav, section, footer {
+            position: relative;
+            z-index: 1;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 100px 0 80px;
+            position: relative;
+        }
+
+        .header-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .profile-photo {
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 8px solid rgba(255,255,255,0.1);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .profile-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .header-text h1 {
+            font-size: 3.5em;
+            margin-bottom: 12px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .header-text .title {
+            font-size: 1.5em;
+            color: #94a3b8;
+            margin-bottom: 32px;
+            font-weight: 400;
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-top: 32px;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #cbd5e1;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .contact-item:hover {
+            color: white;
+        }
+
+        .btn-primary {
+            display: inline-block;
+            background: var(--accent);
+            color: white;
+            padding: 14px 32px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-top: 24px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(59, 130, 246, 0.3);
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .btn-primary:active {
+            animation: pulse 0.3s ease;
+        }
+
+        /* Navigation */
+        nav {
+            background: white;
+            padding: 0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border);
+        }
+
+        nav .container {
+            display: flex;
+            justify-content: center;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 0;
+        }
+
+        nav a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 24px 32px;
+            display: block;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            font-size: 0.95em;
+        }
+
+        nav a:hover {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+            background: var(--light);
+        }
+
+        /* Sections */
+        section {
+            padding: 100px 0;
+        }
+
+        section:nth-child(even) {
+            background: var(--light);
+        }
+
+        h2 {
+            font-size: 2.8em;
+            margin-bottom: 16px;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: -0.02em;
+        }
+
+        .section-subtitle {
+            color: var(--gray);
+            font-size: 1.2em;
+            margin-bottom: 60px;
+            max-width: 700px;
+        }
+
+        /* About Section */
+        .about-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 60px;
+            align-items: start;
+        }
+
+        .about-text {
+            font-size: 1.1em;
+            line-height: 1.8;
+            color: var(--gray);
+        }
+
+        .about-text p {
+            margin-bottom: 20px;
+        }
+
+        .about-stats {
+            display: grid;
+            gap: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.95em;
+        }
+
+        /* Skills Section */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+        }
+
+        .skill-card {
+            background: white;
+            padding: 36px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            transition: all 0.3s;
+        }
+
+        .skill-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.08);
+            border-color: var(--accent);
+        }
+
+        .skill-card:hover .skill-icon {
+            transform: scale(1.2) rotate(5deg);
+            transition: transform 0.3s ease;
+        }
+
+        .skill-icon {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .skill-card h3 {
+            font-size: 1.4em;
+            margin-bottom: 20px;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .skill-card ul {
+            list-style: none;
+        }
+
+        .skill-card li {
+            padding: 10px 0;
+            color: var(--gray);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .skill-card li::before {
+            content: '→';
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        /* Experience Section */
+        .experience-grid {
+            display: grid;
+            gap: 40px;
+        }
+
+        .experience-card {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            border-left: 4px solid var(--accent);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .experience-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .experience-card h3 {
+            font-size: 1.6em;
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .experience-role {
+            color: var(--accent);
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .experience-date {
+            color: var(--gray);
+            font-size: 0.95em;
+            background: var(--light);
+            padding: 8px 16px;
+            border-radius: 6px;
+        }
+
+        .experience-card ul {
+            margin-left: 20px;
+            margin-top: 16px;
+        }
+
+        .experience-card li {
+            margin-bottom: 12px;
+            color: var(--gray);
+            line-height: 1.7;
+        }
+
+        /* Projects Section */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 32px;
+        }
+
+        .project-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .project-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .project-card:hover .project-image {
+            transform: scale(1.05);
+        }
+
+        .project-image {
+            width: 100%;
+            height: 240px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 64px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .project-card:nth-child(1) .project-image {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .project-card:nth-child(2) .project-image {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .project-card:nth-child(3) .project-image {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .project-card:nth-child(4) .project-image {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .project-card:nth-child(5) .project-image {
+            background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+        }
+
+        .project-card:nth-child(6) .project-image {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        }
+
+        .project-content {
+            padding: 32px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .project-content h3 {
+            font-size: 1.5em;
+            margin-bottom: 16px;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .project-content p {
+            color: var(--gray);
+            line-height: 1.7;
+            margin-bottom: 24px;
+            flex: 1;
+        }
+
+        .tech-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tech-tag {
+            background: var(--light);
+            color: var(--accent);
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            font-weight: 600;
+            border: 1px solid var(--border);
+        }
+
+        /* Education Section */
+        .education-grid {
+            display: grid;
+            gap: 32px;
+        }
+
+        .education-card {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 32px;
+        }
+
+        .education-icon {
+            font-size: 3em;
+        }
+
+        .education-content h3 {
+            font-size: 1.6em;
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .education-institution {
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .education-details {
+            color: var(--gray);
+            margin-bottom: 20px;
+        }
+
+        .education-content ul {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .education-content li {
+            color: var(--gray);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .education-content li::before {
+            content: '✓';
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        /* Languages Section */
+        .languages-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+
+        .language-card {
+            background: white;
+            padding: 32px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid var(--border);
+            transition: all 0.3s;
+        }
+
+        .language-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+        }
+
+        .language-flag {
+            font-size: 3em;
+            margin-bottom: 16px;
+        }
+
+        .language-card h3 {
+            font-size: 1.3em;
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .language-level {
+            color: var(--gray);
+            font-weight: 500;
+        }
+
+        /* Download CV Section */
+        .download-section {
+            text-align: center;
+            background: linear-gradient(135deg, var(--primary) 0%, #1e40af 100%);
+            color: white;
+            padding: 80px 0;
+        }
+
+        .download-section h2 {
+            color: white;
+            margin-bottom: 24px;
+        }
+
+        .download-section p {
+            font-size: 1.2em;
+            margin-bottom: 32px;
+            opacity: 0.9;
+        }
+
+        .btn-download {
+            background: white;
+            color: var(--primary);
+            padding: 16px 40px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.1em;
+            transition: all 0.3s;
+        }
+
+        .btn-download:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(255,255,255,0.3);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--primary);
+            color: white;
+            text-align: center;
+            padding: 60px 0;
+        }
+
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+        }
+
+        .social-link {
+            color: white;
+            font-size: 1.5em;
+            transition: all 0.3s;
+        }
+
+        .social-link:hover {
+            color: var(--accent);
+            transform: translateY(-4px);
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .header-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+                gap: 40px;
+            }
+
+            .profile-photo {
+                margin: 0 auto;
+            }
+
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .about-content {
+                grid-template-columns: 1fr;
+            }
+
+            .skills-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .education-card {
+                grid-template-columns: 1fr;
+            }
+
+            .education-content ul {
+                grid-template-columns: 1fr;
+            }
+
+            .languages-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            nav a {
+                padding: 16px 20px;
+            }
+
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeInUp 0.8s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="circuit-canvas"></canvas>
+    
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="profile-photo">
+                    <img src="profile.jpg" alt="Wissem ZAIIRI">
+                </div>
+                <div class="header-text">
+                    <h1>Wissem Zaiiri</h1>
+                    <p class="title">Techniker für Elektronik, Elektrotechnik und Automatisierung. Spezialisierung auf eingebettete Systeme</p>
+                    <div class="contact-grid">
+                        <a href="mailto:wissemzaiiri9@gmail.com" class="contact-item">
+                            📧 wissemzaiiri9@gmail.com
+                        </a>
+                        <a href="tel:+21626189261" class="contact-item">
+                            📱 +216 26 189 261
+                        </a>
+                        <a href="https://linkedin.com/in/wissemzaiiri" target="_blank" class="contact-item">
+                            💼 LinkedIn
+                        </a>
+                        <span class="contact-item">
+                            📍 Kairouan, Tunesien
+                        </span>
+                    </div>
+                    <a href="#contact" class="btn-primary">Kontaktieren Sie mich</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <nav>
+        <div class="container">
+            <ul>
+                <li><a href="#about">Über mich</a></li>
+                <li><a href="#skills">Fähigkeiten</a></li>
+                <li><a href="#experience">Erfahrung</a></li>
+                <li><a href="#projects">Projekte</a></li>
+                <li><a href="#ausbildung">Ausbildung</a></li>
+                <li><a href="#sprachen">Sprachen</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section id="about">
+        <div class="container">
+            <h2>Über mich</h2>
+            <p class="section-subtitle"></p>
+            <div class="about-content">
+                <div class="about-text">
+                    <p>Begeistert von eingebetteten Systemen und technologischer Innovation, habe ich einen Abschluss in Elektronik, Elektrotechnik und Automatisierung.
+Ich habe an mehreren Projekten zur Entwicklung elektronischer Systeme teilgenommen, die Programmierung von Mikrocontrollern, Integration von Sensoren und Schaltungsentwurf umfassten.
+Seriös, motiviert und neugierig, möchte ich meine Fähigkeiten in den Dienst innovativer technischer Projekte in den Bereichen Mechatronik und industrielle Automatisierung stellen.</p>
+                    
+                </div>
+                <div class="about-stats">
+                    <div class="stat-card">
+                        <div class="stat-number">3+</div>
+                        <div class="stat-label">Jahre spezialisiertes Studium</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">6+</div>
+                        <div class="stat-label">Abgeschlossene Projekte</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">4</div>
+                        <div class="stat-label">Gesprochene Sprachen</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="skills">
+        <div class="container">
+            <h2>Technische Fähigkeiten</h2>
+            <p class="section-subtitle">Expertise in Elektronik, eingebetteten Systemen und Automatisierung</p>
+            <div class="skills-grid">
+                <div class="skill-card">
+                    <div class="skill-icon">🔌</div>
+                    <h3>Elektronik & Embedded</h3>
+                    <ul>
+                        <li>ARM Cortex</li>
+                        <li>STM32</li>
+                        <li>ESP32</li>
+                        <li>Arduino</li>
+                        <li>Elektronische Platinen</li>
+                        <li>FPGA Design (VHDL)</li>
+                        <li>Sensoren & Aktoren</li>
+                    </ul>
+                </div>
+                <div class="skill-card">
+                    <div class="skill-icon">💻</div>
+                    <h3>Programmierung</h3>
+                    <ul>
+                        <li>C/C++</li>
+                        <li>Python</li>
+                        <li>Java</li>
+                        <li>VHDL</li>
+                        <li>HTML & CSS (Anfänger)</li>
+                        <li>Embedded Software</li>
+                    
+                    </ul>
+                </div>
+                <div class="skill-card">
+                    <div class="skill-icon">🛠️</div>
+                    <h3>Werkzeuge & Software</h3>
+                    <ul>
+                        <li>MATLAB/Simulink</li>
+                        <li>STM32CubeIDE</li>
+                        <li>Keil µVision</li>
+                        <li>Arduino IDE</li>
+                        <li>Xilinx Vivado</li>
+                        <li>Proteus</li>
+                        <li>Visual Studio Code</li>
+                        
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="experience">
+        <div class="container">
+            <h2>Berufserfahrung</h2>
+            <p class="section-subtitle">Werdegang in der Entwicklung eingebetteter Systeme</p>
+            <div class="experience-grid">
+                <div class="experience-card">
+                    <div class="experience-header">
+                        <div>
+                            <h3>BIONIC IMPACT</h3>
+                            <p class="experience-role">Praktikant - Entwicklung einer intelligenten piezoelektrischen Einlegesohle</p>
+                        </div>
+                        <div class="experience-date">Feb 2025 - Mai 2025</div>
+                    </div>
+                    <p><strong>Ariana, Tunesien | Bionische Prothesen</strong></p>
+                    <ul>
+                        <li>Entwurf einer piezoelektrischen Einlegesohle, die beim Gehen Energie erzeugen kann</li>
+                        <li>Integration eines Systems zur Energierückgewinnung und -verwaltung zur Versorgung einer bionischen Prothese</li>
+                        <li>Entwicklung und Programmierung eines ESP32-Mikrocontrollers zur Datenerfassung und -verarbeitung</li>
+                        <li>Erstellung einer grafischen Benutzeroberfläche zur Echtzeitanzeige der gemessenen Daten</li>
+                        <li>Untersuchung und Kalibrierung piezoelektrischer Sensoren zur Optimierung der erzeugten Leistung</li>
+
+                        <li><strong>Projektnote: 16,75/20</strong></li>
+                    </ul>
+                </div>
+                <div class="experience-card">
+                    <div class="experience-header">
+                        <div>
+                            <h3>Unternehmen SAMADI</h3>
+                            <p class="experience-role">Technischer Assistent für Elektronik</p>
+                        </div>
+                        <div class="experience-date">Juli 2024 - Sep 2024</div>
+                    </div>
+                    <p><strong>Haffouz, Tunesien</strong></p>
+                    <ul>
+                        <li>Technische Unterstützung und vorbeugende Wartung elektronischer Installationen</li>
+                        <li>Diagnose und Lösung komplexer technischer Probleme</li>
+                        <li>Dokumentation der Eingriffe und Empfehlungen zur Verbesserung</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="projects">
+        <div class="container">
+            <h2>Abgeschlossene Projekte</h2>
+            <p class="section-subtitle">Portfolio von Projekten in eingebetteten Systemen und Automatisierung</p>
+            <div class="projects-grid">
+                <div class="project-card">
+                    <div class="project-image">🦾</div>
+                    <div class="project-content">
+                        <h3>Intelligente piezoelektrische Einlegesohle</h3>
+                        <p>Entwicklung eines Systems zur Energieerzeugung und -verwaltung auf Basis piezoelektrischer Sensoren zur Versorgung einer bionischen Prothese.
+Entwurf einer intelligenten Steuerung, die Erfassung, Analyse und Echtzeitanzeige von Daten aus dem Gehvorgang ermöglicht.</p>
+                        <div class="tech-tags">
+                            <span class="tech-tag">ESP32</span>
+                            <span class="tech-tag">C++</span>
+                            <span class="tech-tag">PZT-Sensoren</span>
+                            <span class="tech-tag">Batterie</span>
+                            <span class="tech-tag">WIFI</span>
+                            <span class="tech-tag">Elektronische Bauteile</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="project-card">
+                    <div class="project-image">⚡</div>
+                    <div class="project-content">
+                        <h3>FPGA-System</h3>
+                        <p>Entwurf und Implementierung digitaler Systeme auf FPGA für Echtzeitanwendungen zur Signalverarbeitung mit optimierter Parallelarchitektur.</p>
+                        <div class="tech-tags">
+                            <span class="tech-tag">VHDL</span>
+                            <span class="tech-tag">Xilinx Vivado</span>
+                            <span class="tech-tag">FPGA</span>
+                            
+                        </div>
+                    </div>
+                </div>
+                <div class="project-card">
+                    <div class="project-image">🤖</div>
+                    <div class="project-content">
+                        <h3>Industrielle Automatisierung</h3>
+                        <p>Entwicklung von Automatisierungssystemen für industrielle Anwendungen unter Verwendung von STM32-Mikrocontrollern mit RTOS-Implementierung für Echtzeitverwaltung.</p>
+                        <div class="tech-tags">
+                            <span class="tech-tag">STM32</span>
+                            <span class="tech-tag">FreeRTOS</span>
+                            <span class="tech-tag">C</span>
+                            <span class="tech-tag">Modbus</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="project-card">
+                    <div class="project-image">📡</div>
+                    <div class="project-content">
+                        <h3>IoT & Kommunikation</h3>
+                        <p>IoT-Systeme mit drahtloser Kommunikation (WiFi, Bluetooth) zur Fernüberwachung und -steuerung industrieller Geräte mit Web-Schnittstelle.</p>
+                        <div class="tech-tags">
+                            <span class="tech-tag">ESP32</span>
+                            <span class="tech-tag">MQTT</span>
+                            <span class="tech-tag">WiFi</span>
+                            <span class="tech-tag">Bluetooth</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="project-card">
+                    <div class="project-image">🎯</div>
+                    <div class="project-content">
+                        <h3>Computer Vision</h3>
+                        <p>Eingebettetes Bildverarbeitungssystem zur Echtzeiterkennung und -identifikation von Objekten mit optimierten Algorithmen.</p>
+                        <div class="tech-tags">
+                            <span class="tech-tag">Python</span>
+                            <span class="tech-tag">OpenCV</span>
+                            <span class="tech-tag">ARM</span>
+                            <span class="tech-tag">Bildverarbeitung</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="project-card">
+                    <div class="project-image">📊</div>
+                    <div class="project-content">
+                        <h3>Datenerfassung</h3>
+                        <p>System zur Erfassung und Verarbeitung von Multisensordaten mit Echtzeitanalyse und MATLAB/Simulink-Visualisierung.</p>
+                        <div class="tech-tags">
+                            <span class="tech-tag">MATLAB</span>
+                            <span class="tech-tag">Simulink</span>
+                            <span class="tech-tag">ADC</span>
+                            <span class="tech-tag">Sensoren</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="ausbildung">
+        <div class="container">
+            <h2>Akademische Ausbildung</h2>
+            <p class="section-subtitle">Universitärer Werdegang in Elektronik und eingebetteten Systemen</p>
+            <div class="education-grid">
+                <div class="education-card">
+                    <div class="education-icon">🎓</div>
+                    <div class="education-content">
+                        <h3>Bachelor in Elektronik, Elektrotechnik und Automatisierung</h3>
+                        <p class="education-institution">Hochschule für Wissenschaften und Technologie Hammam Sousse</p>
+                        <div class="education-details">
+                            <p>September 2022 - Juli 2025</p>
+                            <p><strong>Spezialisierung:</strong> Eingebettete Systeme</p>
+                            <p><strong>Auszeichnung:</strong> Gut (14,6/20)</p>
+                        </div>
+                        <p><strong>Hauptfächer:</strong></p>
+                        <ul>
+                            <li>Mikrocontroller-Architektur</li>
+                            <li>Eingebettete Systeme</li>
+                            <li>Mechanik</li>
+                            <li>VHDL/FPGA</li>
+                            <li>Signalverarbeitung</li>
+                            <li>Echtzeitsysteme (RTOS)</li>
+                            <li>Bildverarbeitung</li>
+                            <li>Analoge Elektronik</li>
+                            <li>Digitale Elektronik</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="education-card">
+                    <div class="education-icon">📚</div>
+                    <div class="education-content">
+                        <h3>Abitur Mathematik</h3>
+                        <div class="education-details">
+                            <p>Juni 2022</p>
+                            <p>Naturwissenschaftliche Ausbildung mit Spezialisierung auf Mathematik</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="sprachen">
+        <div class="container">
+            <h2>Sprachkenntnisse</h2>
+            <p class="section-subtitle">Mehrsprachige Kommunikation für internationale Zusammenarbeit</p>
+            <div class="languages-grid">
+                <div class="language-card">
+                    <div class="language-flag">TN</div>
+                    <h3>Arabisch</h3>
+                    <p class="language-level">Muttersprache</p>
+                </div>
+                <div class="language-card">
+                    <div class="language-flag">DE</div>
+                    <h3>Deutsch</h3>
+                    <p class="language-level">B2 - ECL-Zertifikat</p>
+                </div>
+                <div class="language-card">
+                    <div class="language-flag">AG</div>
+                    <h3>Englisch</h3>
+                    <p class="language-level">B1 - Mittelstufe</p>
+                </div>
+                <div class="language-card">
+                    <div class="language-flag">FR</div>
+                    <h3>Französisch</h3>
+                    <p class="language-level">B1 - Mittelstufe</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="download-section">
+        <div class="container">
+            <h2>Meinen Lebenslauf herunterladen</h2>
+            <p>Sehen Sie sich meinen vollständigen Lebenslauf im PDF-Format an</p>
+            <a href="CV_Wissem_ZAIIRI.pdf" class="btn-download" download>
+                📄 Lebenslauf herunterladen
+            </a>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="social-links">
+                    <a href="https://linkedin.com/in/wissemzaiiri" target="_blank" class="social-link">💼</a>
+                    <a href="https://github.com/wissemzaiiri" target="_blank" class="social-link">💻</a>
+                    <a href="mailto:wissemzaiiri9@gmail.com" class="social-link">📧</a>
+                </div>
+                <p>&copy; 2025 Wissem ZAIIRI. Alle Rechte vorbehalten.</p>
+                <p style="margin-top: 10px; opacity: 0.8;">Ingenieur für eingebettete Systeme | Kairouan, Tunesien</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Electronic circuit background animation
+        const canvas = document.getElementById('circuit-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        const particleCount = 50;
+        const particles = [];
+        
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 1;
+                this.speedX = Math.random() * 0.5 - 0.25;
+                this.speedY = Math.random() * 0.5 - 0.25;
+                this.pulse = Math.random() * Math.PI * 2;
+            }
+            
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.pulse += 0.05;
+                
+                if (this.x > canvas.width) this.x = 0;
+                if (this.x < 0) this.x = canvas.width;
+                if (this.y > canvas.height) this.y = 0;
+                if (this.y < 0) this.y = canvas.height;
+            }
+            
+            draw() {
+                const opacity = 0.5 + Math.sin(this.pulse) * 0.5;
+                ctx.fillStyle = `rgba(59, 130, 246, ${opacity})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.strokeStyle = `rgba(59, 130, 246, ${opacity * 0.5})`;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size + 3, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+        }
+        
+        for (let i = 0; i < particleCount; i++) {
+            particles.push(new Particle());
+        }
+        
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+                
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < 120) {
+                        const opacity = (1 - distance / 120) * 0.5;
+                        ctx.strokeStyle = `rgba(59, 130, 246, ${opacity})`;
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        
+                        if (Math.random() > 0.5) {
+                            ctx.lineTo(particles[j].x, particles[i].y);
+                            ctx.lineTo(particles[j].x, particles[j].y);
+                        } else {
+                            ctx.lineTo(particles[i].x, particles[j].y);
+                            ctx.lineTo(particles[j].x, particles[j].y);
+                        }
+                        ctx.stroke();
+                        
+                        if (distance < 60) {
+                            ctx.fillStyle = `rgba(59, 130, 246, ${opacity * 1.5})`;
+                            const midX = (particles[i].x + particles[j].x) / 2;
+                            const midY = (particles[i].y + particles[j].y) / 2;
+                            ctx.fillRect(midX - 1.5, midY - 1.5, 3, 3);
+                        }
+                    }
+                }
+            }
+            
+            requestAnimationFrame(animate);
+        }
+        
+        animate();
+        
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Electronic pulse effect on skill cards
+        const skillCards = document.querySelectorAll('.skill-card');
+        skillCards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.boxShadow = '0 0 20px rgba(59, 130, 246, 0.6), 0 12px 32px rgba(0,0,0,0.08)';
+            });
+            card.addEventListener('mouseleave', function() {
+                this.style.boxShadow = '';
+            });
+        });
+
+        // Intersection Observer for fade-in animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe all sections
+        document.querySelectorAll('section').forEach(section => {
+            section.style.opacity = '0';
+            section.style.transform = 'translateY(30px)';
+            section.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+            observer.observe(section);
+        });
+
+        // Active navigation highlight
+        window.addEventListener('scroll', () => {
+            let current = '';
+            const sections = document.querySelectorAll('section');
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (scrollY >= (sectionTop - 200)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            document.querySelectorAll('nav a').forEach(link => {
+                link.style.color = '';
+                link.style.borderBottomColor = '';
+                if (link.getAttribute('href').substring(1) === current) {
+                    link.style.color = 'var(--accent)';
+                    link.style.borderBottomColor = 'var(--accent)';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
